@@ -74,7 +74,11 @@ mod tests {
     fn report_with(rule: &str, sev: Severity) -> SkillReport {
         SkillReport {
             skill: "demo".into(),
-            score: Score { value: 50, band: Band::Medium, exit_code: 0 },
+            score: Score {
+                value: 50,
+                band: Band::Medium,
+                exit_code: 0,
+            },
             findings: vec![Finding {
                 rule_id: rule.into(),
                 category: "dangerous-exec".into(),
@@ -97,7 +101,8 @@ mod tests {
         assert_eq!(v["runs"][0]["results"][0]["ruleId"], "exec-eval");
         assert_eq!(v["runs"][0]["results"][0]["level"], "error");
         assert_eq!(
-            v["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+            v["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]
+                ["uri"],
             "demo/SKILL.md"
         );
         assert_eq!(
