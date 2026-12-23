@@ -255,10 +255,8 @@ tests/
 
 ## Release Status
 
-Published on [crates.io](https://crates.io/crates/skillguardai): **`v0.1.0`**.
-**`v0.2.0`** is prepared on `main` — SARIF output, unicode-confusable and
-hidden-character detection, the Python dynamic-execution analyzer, MCP server mode,
-and false-positive tuning — pending publish.
+Releases: [GitHub](https://github.com/SUDARSHANCHAUDHARI/SkillGuardAI/releases) and
+[crates.io](https://crates.io/crates/skillguardai).
 
 Each release is verified with Clippy, the full test suite, and an optimized release
 build before publishing.
