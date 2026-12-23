@@ -2,7 +2,12 @@ use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Severity { Critical, High, Medium, Low }
+pub enum Severity {
+    Critical,
+    High,
+    Medium,
+    Low,
+}
 
 impl Severity {
     pub fn points(self) -> u32 {

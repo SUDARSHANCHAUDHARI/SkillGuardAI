@@ -28,7 +28,9 @@ fn scan_path(root: &Path, rules: &RulePack) -> anyhow::Result<SkillReport> {
         .as_ref()
         .and_then(|f| f.name.clone())
         .unwrap_or_else(|| {
-            root.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+            root.file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default()
         });
     Ok(SkillReport {
         skill: name,
@@ -46,7 +48,9 @@ pub fn handle_request(req: &Value, rules: &RulePack) -> Option<Value> {
 
     match method {
         "initialize" => {
-            let pv = req["params"]["protocolVersion"].as_str().unwrap_or(DEFAULT_PROTOCOL);
+            let pv = req["params"]["protocolVersion"]
+                .as_str()
+                .unwrap_or(DEFAULT_PROTOCOL);
             Some(json!({
                 "jsonrpc": "2.0", "id": id,
                 "result": {
@@ -81,7 +85,10 @@ pub fn handle_request(req: &Value, rules: &RulePack) -> Option<Value> {
                 Ok(r) => {
                     let summary = format!(
                         "{} [{:?} {}] — {} finding(s)",
-                        r.skill, r.score.band, r.score.value, r.findings.len()
+                        r.skill,
+                        r.score.band,
+                        r.score.value,
+                        r.findings.len()
                     );
                     let body = report::to_json(std::slice::from_ref(&r));
                     (format!("{summary}\n{body}"), r.score.exit_code == 1)
@@ -126,7 +133,13 @@ pub fn serve() -> i32 {
             Err(_) => continue, // ignore malformed frames
         };
         if let Some(resp) = handle_request(&req, &rules) {
-            if writeln!(out, "{}", serde_json::to_string(&resp).expect("serialize response")).is_err() {
+            if writeln!(
+                out,
+                "{}",
+                serde_json::to_string(&resp).expect("serialize response")
+            )
+            .is_err()
+            {
                 break;
             }
             let _ = out.flush();
@@ -174,7 +187,10 @@ mod tests {
     fn unknown_tool_is_an_error() {
         let req = json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"nope","arguments":{}}});
         let resp = handle_request(&req, &rules()).unwrap();
-        assert!(resp["error"]["message"].as_str().unwrap().contains("unknown tool"));
+        assert!(resp["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("unknown tool"));
     }
 
     #[test]

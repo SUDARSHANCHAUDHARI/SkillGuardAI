@@ -2,33 +2,44 @@ use assert_cmd::Command;
 
 #[test]
 fn clean_skill_exits_zero() {
-    Command::cargo_bin("skillguardai").unwrap()
+    Command::cargo_bin("skillguardai")
+        .unwrap()
         .args(["scan", "tests/fixtures/clean"])
-        .assert().success();
+        .assert()
+        .success();
 }
 
 #[test]
 fn exfil_skill_exits_one() {
-    Command::cargo_bin("skillguardai").unwrap()
+    Command::cargo_bin("skillguardai")
+        .unwrap()
         .args(["scan", "tests/fixtures/exfil"])
-        .assert().code(1);
+        .assert()
+        .code(1);
 }
 
 #[test]
 fn json_output_is_valid_json() {
-    let out = Command::cargo_bin("skillguardai").unwrap()
+    let out = Command::cargo_bin("skillguardai")
+        .unwrap()
         .args(["scan", "tests/fixtures/exfil", "--json"])
-        .output().unwrap();
+        .output()
+        .unwrap();
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert!(v.is_array());
 }
 
 fn assert_category_flagged(fixture: &str, category: &str) {
-    let out = Command::cargo_bin("skillguardai").unwrap()
+    let out = Command::cargo_bin("skillguardai")
+        .unwrap()
         .args(["scan", &format!("tests/fixtures/{fixture}"), "--json"])
-        .output().unwrap();
+        .output()
+        .unwrap();
     let body = String::from_utf8(out.stdout).unwrap();
-    assert!(body.contains(category), "expected category '{category}' in output for fixture '{fixture}':\n{body}");
+    assert!(
+        body.contains(category),
+        "expected category '{category}' in output for fixture '{fixture}':\n{body}"
+    );
 }
 
 #[test]
@@ -139,5 +150,8 @@ fn user_config_baseline_is_loaded_and_each_suppression_is_reported() {
         .unwrap();
     let err = String::from_utf8(out.stderr).unwrap();
     assert!(err.contains("suppressed by baseline"), "stderr:\n{err}");
-    assert!(err.contains("exfil-curl-pipe-sh"), "each suppression must be named:\n{err}");
+    assert!(
+        err.contains("exfil-curl-pipe-sh"),
+        "each suppression must be named:\n{err}"
+    );
 }

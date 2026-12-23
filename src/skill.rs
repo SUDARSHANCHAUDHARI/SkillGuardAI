@@ -3,18 +3,24 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Default, Deserialize)]
 pub struct Frontmatter {
-    #[serde(default)] pub name: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
     // Part of the documented Frontmatter interface; not read internally yet.
-    #[serde(default)] #[allow(dead_code)] pub description: Option<String>,
-    #[serde(default)] pub triggers: Vec<String>,
+    #[serde(default)]
+    #[allow(dead_code)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub triggers: Vec<String>,
 }
 
 pub struct Skill {
     // Part of the documented Skill interface; not read internally yet.
-    #[allow(dead_code)] pub root: PathBuf,
+    #[allow(dead_code)]
+    pub root: PathBuf,
     pub frontmatter: Option<Frontmatter>,
     pub frontmatter_error: Option<String>,
-    #[allow(dead_code)] pub has_skill_md: bool,
+    #[allow(dead_code)]
+    pub has_skill_md: bool,
     pub scripts: Vec<PathBuf>,
 }
 
@@ -54,7 +60,9 @@ fn lenient_frontmatter(yaml: &str) -> Frontmatter {
         if line.starts_with(char::is_whitespace) {
             continue;
         }
-        let Some((key, value)) = line.split_once(':') else { continue };
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
         match key.trim() {
             "name" => fm.name = Some(clean(value)),
             "description" => fm.description = Some(clean(value)),
@@ -89,8 +97,10 @@ fn lenient_frontmatter(yaml: &str) -> Frontmatter {
 }
 
 fn is_script(path: &Path) -> bool {
-    matches!(path.extension().and_then(|e| e.to_str()),
-        Some("sh" | "bash" | "py" | "js" | "ts" | "rb" | "pl"))
+    matches!(
+        path.extension().and_then(|e| e.to_str()),
+        Some("sh" | "bash" | "py" | "js" | "ts" | "rb" | "pl")
+    )
 }
 
 pub fn load(root: &Path) -> Skill {
@@ -108,7 +118,13 @@ pub fn load(root: &Path) -> Skill {
             scripts.push(entry.path().to_path_buf());
         }
     }
-    Skill { root: root.to_path_buf(), frontmatter, frontmatter_error, has_skill_md, scripts }
+    Skill {
+        root: root.to_path_buf(),
+        frontmatter,
+        frontmatter_error,
+        has_skill_md,
+        scripts,
+    }
 }
 
 #[cfg(test)]
@@ -137,7 +153,11 @@ mod tests {
         let md = "---\nname: typescript-reviewer\ndescription: Review .ts files. Trigger: /typescript-reviewer or on any change.\ntools: Read, Bash\n---\n# body\n";
         let fm = parse_frontmatter(md).unwrap();
         assert_eq!(fm.name.as_deref(), Some("typescript-reviewer"));
-        assert!(fm.description.as_deref().unwrap().contains("Trigger: /typescript-reviewer"));
+        assert!(fm
+            .description
+            .as_deref()
+            .unwrap()
+            .contains("Trigger: /typescript-reviewer"));
     }
     #[test]
     fn unrecoverable_frontmatter_still_errors() {
